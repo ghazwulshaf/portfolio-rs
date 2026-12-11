@@ -1,7 +1,7 @@
-# Production stack. Images come from GHCR, built and tested by the project repo's CI
-# (github.com/ghazwulshaf/project-portfolio-rs) and tagged with the git sha or version.
-# Service definitions mirror the project's compose.yaml (local release stack); keep them in step.
-name: portfolio
+# Portfolio stack built from the prebuilt artifacts in this repo (bin/, web/, admin/, edge/).
+# The same file runs locally (.env from .env.local.example: http on *.localhost) and on a host
+# (.env from .env.example: https with Let's Encrypt). Use the justfile: it sets TAG from VERSION.
+name: portfolio-release
 services:
   db:
     image: postgres:18-alpine
@@ -20,7 +20,8 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   api:
-    image: ${REGISTRY:-ghcr.io/ghazwulshaf}/portfolio-api:${TAG:?set TAG (see RELEASE)}
+    image: portfolio-api:${TAG:?run through just (TAG comes from VERSION)}
+    build: { context: ., dockerfile: docker/api.Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:
@@ -39,7 +40,8 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   web:
-    image: ${REGISTRY:-ghcr.io/ghazwulshaf}/portfolio-web:${TAG:?set TAG (see RELEASE)}
+    image: portfolio-web:${TAG:?run through just (TAG comes from VERSION)}
+    build: { context: ., dockerfile: docker/web.Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:
@@ -54,7 +56,8 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   edge:
-    image: ${REGISTRY:-ghcr.io/ghazwulshaf}/portfolio-edge:${TAG:?set TAG (see RELEASE)}
+    image: portfolio-edge:${TAG:?run through just (TAG comes from VERSION)}
+    build: { context: ., dockerfile: docker/edge.Dockerfile }
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN}

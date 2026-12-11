@@ -7,7 +7,7 @@ After=docker.service
 Type=oneshot
 # Install: copy both units to /etc/systemd/system, set the paths below, then
 #   systemctl daemon-reload && systemctl enable --now portfolio-backup.timer
-# WorkingDirectory is this deploy repo's checkout on the server.
+# WorkingDirectory is the checkout of this release repo on the server.
 User=deploy
 WorkingDirectory=/srv/portfolio
 EnvironmentFile=/srv/portfolio/.env

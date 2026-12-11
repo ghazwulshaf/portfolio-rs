@@ -1,0 +1,83 @@
+# One env var DOMAIN; host-based routing. Dev overrides: SITE_SCHEME=http, ADMIN_MODE=proxy, *_UPSTREAM.
+{
+	admin off
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+	}
+}
+
+# Container healthcheck for compose; loopback only, never published.
+http://:8079 {
+	bind 127.0.0.1
+	respond "ok" 200
+}
+
+(hsts) {
+	# Dev (http) sets HSTS="max-age=0" so browsers never pin localhost.
+	header Strict-Transport-Security "{$HSTS:max-age=31536000; includeSubDomains}"
+}
+
+{$SITE_SCHEME:https}://{$DOMAIN} {
+	import common
+	import hsts
+	# The per-response nonce CSP is a <meta> in the page, which cannot express frame-ancestors.
+	header Content-Security-Policy "frame-ancestors 'none'"
+	reverse_proxy {$WEB_UPSTREAM:web:3000}
+}
+
+{$SITE_SCHEME:https}://www.{$DOMAIN} {
+	import hsts
+	header -Server
+	redir {$SITE_SCHEME:https}://{$DOMAIN}{uri} 308
+}
+
+{$SITE_SCHEME:https}://api.{$DOMAIN} {
+	import common
+	import hsts
+	handle /media/* {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		header Content-Security-Policy "default-src 'none'; sandbox"
+		file_server
+	}
+	handle {
+		# Never set `trusted_proxies`: Caddy then overwrites any client X-Forwarded-For, which the API's
+		# per-IP rate limits rely on.
+		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		# Request ids in logs are minted by the API, never taken from the client.
+		request_header -X-Request-Id
+		reverse_proxy {$API_UPSTREAM:api:8080}
+	}
+}
+
+{$SITE_SCHEME:https}://admin.{$DOMAIN} {
+	import common
+	import hsts
+	header X-Robots-Tag "noindex, nofollow"
+	handle /robots.txt {
+		# Heredoc: quoted Caddyfile strings keep a backslash-n literally.
+		respond <<TXT
+			User-agent: *
+			Disallow: /
+			TXT 200
+	}
+	# ADMIN_MODE=static serves the built SPA (release); proxy forwards to `trunk serve` (dev).
+	@static expression `'{$ADMIN_MODE:static}' == 'static'`
+	handle @static {
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-{$ADMIN_CSP_HASH:dev}'; style-src 'self'; connect-src 'self' {$SITE_SCHEME:https}://api.{$DOMAIN}; img-src 'self' {$SITE_SCHEME:https}://api.{$DOMAIN}; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		root * /srv/admin
+		try_files {path} /index.html
+		file_server
+	}
+	handle {
+		reverse_proxy {$ADMIN_UPSTREAM:host.docker.internal:8081}
+	}
+}

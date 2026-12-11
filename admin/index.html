@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin</title>
+    
+<script type="module">
+import init, * as bindings from '/admin-22e87fe5ccf270ea.js';
+
+const wasm = await init({ module_or_path: '/admin-f19877918fae660f_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+    
+    <link rel="stylesheet" href="/app-cd20842736bc3655.css" integrity="sha384-GWC2h2CBdGz3vpQUHdddd5x85pCImCRYIV6GlMCEO6qSSH4XKIAszsQ+Qkfk0saG"/>
+    <link rel="stylesheet" href="/admin-dfd94e4354a94bd3.css" integrity="sha384-R+4+VOeqPpbdI+Xq4sGogMbB/SbWsP2Vw9YUCt5Mo6CANAZjST8icqNhwUX4JDyg"/>
+  <link rel="modulepreload" href="/admin-22e87fe5ccf270ea.js" crossorigin="anonymous" integrity="sha384-/vN05HxT8yi5xo+O27I2+lAh4MPd8l9DuuV1N4dVieMs0e+OPAc4KD/H1rTWTl5N"><link rel="modulepreload" href="/snippets/admin-1a9eeadca3f26d3f/inline0.js" crossorigin="anonymous" integrity="sha384-+UPe1SvOQpZPGX7rHeIKcmqEX0YD91owqVmRk5+c6cZ6lwoh1Hdg5HwydQm2jbxe"><link rel="preload" href="/admin-f19877918fae660f_bg.wasm" crossorigin="anonymous" integrity="sha384-aWcSdTQcFCnA7VJM2NHJMx59XlPjzAo3ZAh/E+N72wlwrnctoGE85St2PGkXKcVm" as="fetch" type="application/wasm"></head>
+  <body></body>
+</html>
