@@ -1,0 +1,15 @@
+[Unit]
+Description=Portfolio backup (database dump and media archive)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Install: copy both units to /etc/systemd/system, set the paths below, then
+#   systemctl daemon-reload && systemctl enable --now portfolio-backup.timer
+# WorkingDirectory is this deploy repo's checkout on the server.
+User=deploy
+WorkingDirectory=/srv/portfolio
+EnvironmentFile=/srv/portfolio/.env
+Environment=BACKUP_DIR=/srv/portfolio/backups
+ExecStart=/usr/local/bin/just backup

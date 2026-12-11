@@ -1,0 +1,79 @@
+# Production stack. Images come from GHCR, built and tested by the project repo's CI
+# (github.com/ghazwulshaf/project-portfolio-rs) and tagged with the git sha or version.
+# Service definitions mirror the project's compose.yaml (local release stack); keep them in step.
+name: portfolio
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: portfolio
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio"]
+      interval: 5s
+      retries: 10
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, FOWNER, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+
+  api:
+    image: ${REGISTRY:-ghcr.io/ghazwulshaf}/portfolio-api:${TAG:?set TAG (see RELEASE)}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://portfolio:${POSTGRES_PASSWORD}@db:5432/portfolio
+      MEDIA_DIR: /data/media
+      LISTEN_ADDR: 0.0.0.0:8080
+    volumes: [media:/data/media]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/api", "healthcheck"]
+      interval: 10s
+      retries: 6
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  web:
+    image: ${REGISTRY:-ghcr.io/ghazwulshaf}/portfolio-web:${TAG:?set TAG (see RELEASE)}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LEPTOS_SITE_ADDR: 0.0.0.0:3000
+      INTERNAL_API_URL: http://api:8080
+    healthcheck:
+      test: ["CMD", "/app/web", "healthcheck"]
+      interval: 10s
+      retries: 6
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  edge:
+    image: ${REGISTRY:-ghcr.io/ghazwulshaf}/portfolio-edge:${TAG:?set TAG (see RELEASE)}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+      SITE_SCHEME: ${SITE_SCHEME:-https}
+      HSTS: ${HSTS:-max-age=31536000; includeSubDomains}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [caddy_data:/data, "media:/srv/media:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8079/"]
+      interval: 10s
+      retries: 6
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
