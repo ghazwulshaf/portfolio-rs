@@ -1,0 +1,41 @@
+/* Admin frame: rail, app bar, panel, login. UX › Admin look. */
+:root{--bar:3.5rem;--rail:15rem}
+.admin{column-gap:0}
+.admin-top{position:sticky;top:0;z-index:30;min-height:var(--bar);padding-block:var(--space-1);flex-wrap:nowrap;background:var(--surface-panel);border-color:var(--hairline)}
+.admin-top .drawer-toggle{flex:none;min-height:var(--control);padding:0}
+.crumbs{display:flex;align-items:center;gap:var(--space-3);margin-right:auto;min-width:0}
+.crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2);list-style:none;margin:0;padding:0;min-width:0;color:var(--on-surface-variant);font-size:var(--text-small)}
+.crumbs li+li::before{content:"/";margin-right:var(--space-2)}
+.crumbs li:last-child{color:var(--on-surface);font-weight:600}
+.crumbs a{display:inline-flex;align-items:center;min-height:var(--control);color:var(--primary)}
+.crumbs .badge{flex:none}
+
+/* Rail: the current item is a pill on the ground colour */
+.admin-side{background:var(--surface-panel);border-color:var(--hairline);padding:var(--space-4) var(--space-3)}
+.side-link{min-height:var(--control);border-radius:var(--radius-pill);padding:0 var(--space-4);color:var(--on-surface-variant);font-weight:500}
+.side-link:hover{background:var(--tint);color:var(--on-surface)}
+.side-link[aria-current=page]{background:var(--surface);color:var(--on-surface);font-weight:600;box-shadow:none}
+.admin-backdrop{background:var(--scrim)}
+
+/* Content sits in one panel on the pale ground */
+.admin-main{margin-block:var(--space-3);padding:var(--space-5) var(--space-4);width:calc(100% - 2 * var(--space-3));background:var(--surface-panel);border:1px solid var(--hairline-light);border-radius:var(--radius-panel);align-self:start;justify-self:center}
+.admin-main h1,.screen-head h1,.login h1{font-size:var(--text-title)}
+
+/* Login: a centred panel with a form card */
+.login{min-height:calc(100vh - 2 * var(--space-3));min-height:calc(100svh - 2 * var(--space-3));margin:var(--space-3);background:var(--surface-panel);border:1px solid var(--hairline-light);border-radius:var(--radius-panel)}
+.login-card{max-width:26rem;border-color:var(--hairline);border-radius:var(--radius-xl)}
+.login-card h1{margin:0}
+.login-card .field{margin:0}
+
+/* Drawer opens under the app bar, so its close button stays visible and usable */
+@media (max-width:1023.98px){.admin-top{z-index:60}.admin-side,.admin-backdrop{top:var(--bar)}}
+
+@media (min-width:768px){
+.admin-main{padding:var(--space-6)}
+}
+@media (min-width:1024px){
+.admin{grid-template-columns:var(--rail) minmax(0,1fr)}
+.admin-side{grid-column:1;grid-row:1/-1;position:sticky;top:0;height:100vh;height:100svh;border-right:1px solid var(--hairline)}
+.admin-top{grid-column:2;grid-row:1;padding-inline:var(--space-5)}
+.admin-main{grid-column:2;grid-row:2;margin-block:var(--space-4);width:calc(100% - 2 * var(--space-4))}
+}

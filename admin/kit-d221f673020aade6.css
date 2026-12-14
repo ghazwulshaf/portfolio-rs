@@ -1,0 +1,67 @@
+/* Kit, controls. UX › Kit. */
+:root{--control:2.75rem;--control-lg:3.25rem;--press:.97;--tint-strong:color-mix(in srgb,var(--primary) 16%,transparent)}
+
+/* Buttons: pills */
+.btn{min-height:var(--control-lg);padding:0 var(--space-5);border-radius:var(--radius-pill);font-weight:600;transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.btn:hover{background:var(--primary-hover);border-color:var(--primary-hover);filter:none}
+.btn:active{transform:scale(var(--press))}
+.btn .icon{transition:transform var(--t-fast) var(--ease)}
+.btn:hover .icon{transform:translateX(var(--space-1))}
+.btn:active .icon{transform:none}
+.btn-secondary{background:var(--surface-card);border-color:var(--outline);color:var(--on-surface)}
+.btn-secondary:hover{background:var(--surface-card);border-color:var(--on-surface)}
+.btn-secondary:active{background:var(--surface-dim)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--on-surface)}
+.btn-ghost:hover{background:var(--tint);border-color:transparent}
+.btn-ink{background:var(--on-surface);border-color:var(--on-surface);color:var(--surface-panel)}
+.btn-ink:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary)}
+.btn-danger,.btn-danger:hover{background:var(--error);border-color:var(--error);color:var(--on-primary)}
+.btn-small{min-height:var(--control);padding:0 var(--space-4);font-size:var(--text-small)}
+.btn[disabled],.btn[disabled]:hover,.btn[disabled]:active{background:var(--surface-dim);border-color:var(--surface-dim);color:var(--on-surface-variant);opacity:1;transform:none}
+.btn[disabled] .icon{transform:none}
+
+/* Fields: tinted, with a visible outline */
+.field>label,.field>legend{font-weight:600}
+.input,.textarea,.select{min-height:var(--control-lg);padding:var(--space-3) var(--space-4);background:var(--surface-muted);border-radius:var(--radius-md);transition:background-color var(--t-fast),border-color var(--t-fast)}
+.input:hover,.textarea:hover,.select:hover{border-color:var(--on-surface)}
+.input:focus,.textarea:focus,.select:focus{background:var(--surface-bright)}
+.input:disabled,.textarea:disabled,.select:disabled{background:var(--surface-dim);color:var(--on-surface-variant)}
+.check input{appearance:none;flex:none;width:1.5rem;height:1.5rem;margin:0;border:1px solid var(--outline);border-radius:var(--radius-xs);background:var(--surface-muted);display:grid;place-content:center;cursor:pointer}
+.check input:checked{background:var(--primary);border-color:var(--primary)}
+.check input:checked::after{content:"";width:.375rem;height:.75rem;border:solid var(--on-primary);border-width:0 2px 2px 0;transform:translateY(-.0625rem) rotate(45deg)}
+
+/* Choice chips and segments: native radios inside labels */
+.choices,.segments{border:0;padding:0;margin:0;min-width:0}
+.choices legend{font-weight:600;margin-bottom:var(--space-2);padding:0}
+.choice{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:var(--control);cursor:pointer}
+.choice input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.choice span{display:inline-flex;align-items:center;justify-content:center;min-height:var(--control);padding:0 var(--space-4);border-radius:var(--radius-pill);pointer-events:none;text-align:center}
+.choice input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+.choice input:active+span{transform:scale(var(--press))}
+.choices .choice span{border:1px solid var(--outline);background:var(--surface-card)}
+.choices .choice input:hover+span{border-color:var(--on-surface)}
+.choices .choice input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+
+/* Gliding pill: equal columns, one pill moved by --index */
+.glide{position:relative;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));padding:var(--space-1);background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--radius-pill);isolation:isolate}
+.glide::before{content:"";position:absolute;z-index:-1;top:var(--space-1);bottom:var(--space-1);left:var(--space-1);width:calc((100% - 2 * var(--space-1)) / var(--count));border-radius:var(--radius-pill);background:var(--tint-strong);transform:translateX(calc(var(--index) * 100%));transition:transform var(--t) var(--ease)}
+.glide-tab{min-height:var(--control);padding:0 var(--space-3);background:none;border:0;border-radius:var(--radius-pill);color:var(--on-surface-variant);font:500 var(--text-body)/1.2 var(--font-body);cursor:pointer}
+.glide-tab[aria-selected=true],.segments .choice input:checked+span{color:var(--on-surface);font-weight:600}
+.glide-tab:active{transform:scale(var(--press))}
+[role=tabpanel][hidden]{display:none}
+
+@media (forced-colors:active){
+.glide-tab[aria-selected=true],.segments .choice input:checked+span{outline:2px solid CanvasText;outline-offset:-2px}
+}
+
+/* Tag, status and filter pills */
+.chip,.badge{padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill)}
+.chip{background:var(--tint);border-color:transparent}
+a.chip,button.chip{background:var(--surface-card);border-color:var(--hairline);transition:border-color var(--t-fast),transform var(--t-fast) var(--ease)}
+a.chip:hover,button.chip:hover{border-color:var(--on-surface)}
+a.chip:active,button.chip:active{transform:scale(var(--press))}
+.chip[aria-pressed=true],.chip[aria-current=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.badge{background:var(--surface-muted);letter-spacing:.04em}
+.badge-success{background:var(--success-soft);border-color:transparent}
+.badge-warning{background:var(--flag-wash);border-color:transparent}
+.badge-danger{border-color:var(--error)}

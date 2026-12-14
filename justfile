@@ -33,6 +33,10 @@ deploy: build
     #!/usr/bin/env bash
     set -euo pipefail
     mkdir -p .deploy
+    # On a fresh host let compose create the media volume from the api image, so the api user owns it.
+    # Otherwise the backup below would create it, owned by root, and uploads would fail.
+    docker volume inspect "${COMPOSE_PROJECT_NAME:-portfolio-release}_media" >/dev/null 2>&1 \
+        || TAG={{version}} docker compose up --no-start api
     # A fresh host has no database yet: start it so the pre-deploy backup (empty then) can run.
     TAG={{version}} docker compose up -d --wait db
     just backup
@@ -73,7 +77,7 @@ backup:
     vol="${COMPOSE_PROJECT_NAME:-portfolio-release}_media"
     {{compose}} exec -T db pg_dump -U portfolio -Fc portfolio > "$d/$s.dump"
     # The api image is distroless (no tar): read the media volume through the db image (alpine).
-    docker run --rm -v "$vol":/media:ro --entrypoint tar postgres:18-alpine -C /media -cf - . > "$d/$s.media.tar"
+    docker run --rm -v "$vol":/media:ro,nocopy --entrypoint tar postgres:18-alpine -C /media -cf - . > "$d/$s.media.tar"
     [ -s "$d/$s.dump" ] && [ -s "$d/$s.media.tar" ] || { echo "backup $s is empty" >&2; exit 1; }
     find "$d" -maxdepth 1 -type f \( -name '*.dump' -o -name '*.media.tar' \) -mtime +"${BACKUP_KEEP_DAYS:-14}" -delete
     echo "$d/$s"
@@ -87,8 +91,8 @@ restore stamp:
     [ -s "$d/{{stamp}}.dump" ] && [ -s "$d/{{stamp}}.media.tar" ] || { echo "missing backup files for {{stamp}}" >&2; exit 1; }
     {{compose}} stop api web
     {{compose}} exec -T db pg_restore -U portfolio -d portfolio --clean --if-exists --single-transaction < "$d/{{stamp}}.dump"
-    docker run --rm -i -v "$vol":/media --entrypoint sh postgres:18-alpine -c 'find /media -mindepth 1 -delete && tar -C /media -xf -' < "$d/{{stamp}}.media.tar"
-    {{compose}} start api web
+    docker run --rm -i -v "$vol":/media:nocopy --entrypoint sh postgres:18-alpine -c 'find /media -mindepth 1 -delete && tar -C /media -xf -' < "$d/{{stamp}}.media.tar"
+    {{compose}} up -d --no-build --wait
 
 ps:
     {{compose}} ps

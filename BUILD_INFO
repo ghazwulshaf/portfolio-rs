@@ -1,5 +1,5 @@
-version  v1.0.0
-commit   8cab0106bbf8fd59316cc8d38d5de70ae88fbaa3
-built    2026-12-12T07:00:46+08:00
+version  v1.1.0
+commit   dae2936723cbd5a2227d56b3f08c4ae46cbec0ae
+built    2026-12-14T15:36:27+08:00
 target   x86_64-unknown-linux-gnu (glibc, distroless cc-debian12 compatible)
-command  scripts/export-release.sh v1.0.0 <release-repo>
+command  scripts/export-release.sh v1.1.0 <release-repo>

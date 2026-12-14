@@ -1,0 +1,76 @@
+/* Interior pages. UX › Page layouts. */
+
+/* Panels and cards */
+main.container.about>section,main.container.case .tldr,main.container.case .cta-band{margin-inline:0;background:var(--surface-panel);border:1px solid var(--hairline-light);border-radius:var(--radius-panel);padding:var(--space-6) var(--space-4)}
+main.container.about>section{margin-block:var(--space-3)}
+.about>section h2{margin:0 0 var(--space-4)}
+.contact-grid>section,.case-facts>*,.search-form,.filters,.data-card{background:var(--surface-card);border:1px solid var(--hairline-light);border-radius:var(--radius-xl)}
+.contact-grid>section{padding:var(--space-5) var(--space-4)}
+.contact-grid>section>h2{margin-bottom:var(--space-4)}
+
+/* Explorer. The island is inline by default, which adds stray line boxes; boxed blocks share the panels' edges. */
+main.container>leptos-island{display:block}
+main.container>leptos-island:has(>.search-form),main.container>leptos-island>.search-form,main.container>.filters,main.container>.grid,main.container>.contact-grid{margin-inline:0}
+
+/* Not found: centred search, field and button on one line */
+main.container>form[role=search]:not(.search-form){width:min(32rem,100%);margin-inline:auto}
+main.container>form[role=search]:not(.search-form) .input{flex:1 1 12rem;width:auto;margin:0}
+main.container>form[role=search]:not(.search-form) .btn{margin:0}
+
+/* Explorer */
+.search-form{padding:var(--space-4)}
+.filters{padding:var(--space-3) var(--space-4)}
+.filters-body.stack{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.filters-body.stack>*{margin:0}
+main [role=status].muted{font-family:var(--font-mono);font-size:var(--text-small);text-transform:uppercase;letter-spacing:.04em}
+
+/* Case study: cover frame, TL;DR as three ruled facts, table of contents rail */
+.case>.figure{padding:var(--space-2);background:var(--surface-card);border:1px solid var(--hairline-light);border-radius:var(--radius-panel)}
+.case>.figure img{display:block;border-radius:var(--radius-xl)}
+main.container.case .tldr{margin-bottom:var(--space-6)}
+.tldr{counter-reset:fact}
+.tldr>.stack{counter-increment:fact;padding-top:var(--space-4);border-top:1px solid var(--hairline)}
+.tldr>.stack::before{content:"0" counter(fact);font-family:var(--font-mono);font-size:var(--text-small);color:var(--primary)}
+.tldr h2{margin:var(--space-2) 0;font-size:var(--text-title)}
+.case-facts>*{padding:var(--space-4)}
+.toc a{text-decoration:none}
+.toc a:hover{color:var(--primary);text-decoration:underline}
+.callout{border-radius:var(--radius-md);border-left-width:0;background:var(--tint)}
+.callout-warning{background:var(--flag-wash)}
+.cta-band{align-items:center;text-align:center}
+.sticky-cta{background:var(--primary)}
+
+/* Tabs without JS: radios choose the panel */
+.radio-panels>.segments{margin-bottom:var(--space-5)}
+/* A single group has no tabs, so its name is shown. */
+.radio-panels:not(:has(.segments)) .radio-panel>h3.sr-only{position:static;width:auto;height:auto;margin:0 0 var(--space-3);overflow:visible;clip:auto;white-space:normal}
+.radio-panels .glide{max-width:32rem}
+.radio-panels .glide:has(input[value="1"]:checked){--index:1}
+.radio-panels .glide:has(input[value="2"]:checked){--index:2}
+.radio-panels .glide:has(input[value="3"]:checked){--index:3}
+.glide{--index:0}
+.radio-panels:has(.segments) .radio-panel{display:none}
+.radio-panels:has(input[value="0"]:checked)>.radio-panel:nth-of-type(1),
+.radio-panels:has(input[value="1"]:checked)>.radio-panel:nth-of-type(2),
+.radio-panels:has(input[value="2"]:checked)>.radio-panel:nth-of-type(3),
+.radio-panels:has(input[value="3"]:checked)>.radio-panel:nth-of-type(4){display:block}
+
+/* Three tab labels stay on one line on narrow phones */
+@media (max-width:479.98px){
+.radio-panels .choice span{padding-inline:var(--space-1);font-size:var(--text-small)}
+}
+
+@media (min-width:768px){
+main.container.about>section,main.container.case .tldr,main.container.case .cta-band{padding:var(--space-7)}
+main.container.about>section{margin-block:var(--space-5)}
+.contact-grid>section{padding:var(--space-6)}
+}
+
+@media print{
+.panel-head{padding:0}
+main.container.case .cta-band{display:none}
+main.container.about>section,main.container.case .tldr{padding:0;border:0;background:none}
+.radio-panels>.segments{display:none}
+.radio-panels:has(.segments) .radio-panel{display:block}
+.radio-panel>h3.sr-only{position:static;width:auto;height:auto;margin:0 0 var(--space-3);overflow:visible;clip:auto;white-space:normal}
+}

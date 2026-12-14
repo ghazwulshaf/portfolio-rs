@@ -44,7 +44,9 @@ http://:8079 {
 	import hsts
 	handle /media/* {
 		root * /srv
-		header Cache-Control "public, max-age=31536000, immutable"
+		# Only files that exist are cached; a 404 goes to handle_errors.
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
 		header Content-Security-Policy "default-src 'none'; sandbox"
 		file_server
 	}
@@ -55,6 +57,14 @@ http://:8079 {
 		# Request ids in logs are minted by the API, never taken from the client.
 		request_header -X-Request-Id
 		reverse_proxy {$API_UPSTREAM:api:8080}
+	}
+	# Errors raised by Caddy itself (a missing media file) skip the headers above.
+	handle_errors {
+		import common
+		import hsts
+		header Cache-Control no-store
+		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		respond "{err.status_code} {err.status_text}" {err.status_code}
 	}
 }
 

@@ -1,0 +1,79 @@
+/* Admin screens. UX › Admin look. */
+.stat,.actions li,.list-row,.contact-row,.reading,.block,.serp,.editor-preview{background:var(--surface-card);border-color:var(--hairline);border-radius:var(--radius-lg)}
+.stat dd{font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
+.stack fieldset,.term-group{border-color:var(--hairline);border-radius:var(--radius-lg);background:var(--surface-card)}
+.msg-list{background:var(--surface-card);border-color:var(--hairline);border-radius:var(--radius-lg);overflow:hidden}
+.msg-row:has([aria-current=true]){background:var(--tint)}
+
+/* Dense rows use the small control height */
+.row-actions .btn,.block-head .btn,.top-tools .btn,.side-tools .btn{min-height:var(--control);font-size:var(--text-small)}
+.row-actions .btn{padding:0 var(--space-3)}
+.btn:disabled,.btn[aria-disabled=true],.btn[aria-disabled=true]:hover{background:transparent;border-color:var(--outline);color:var(--on-surface-variant);transform:none}
+
+/* Editor tabs: equal columns with a gliding pill; the pill follows the selected tab (no inline styles under the CSP) */
+.tabs-scroll{overflow-x:auto;margin-bottom:var(--space-4)}
+.tabs-scroll>.tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:max-content;min-width:100%;margin:0;overflow:visible;padding:var(--space-1);background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--radius-pill)}
+.tabs-scroll>.tabs::before{content:"";position:absolute;z-index:-1;top:var(--space-1);bottom:var(--space-1);left:var(--space-1);width:calc((100% - 2 * var(--space-1)) / 5);border-radius:var(--radius-pill);background:var(--tint-strong);transition:transform var(--t) var(--ease)}
+.tabs-scroll>.tabs:has(>:nth-child(2)[aria-selected=true])::before{transform:translateX(100%)}
+.tabs-scroll>.tabs:has(>:nth-child(3)[aria-selected=true])::before{transform:translateX(200%)}
+.tabs-scroll>.tabs:has(>:nth-child(4)[aria-selected=true])::before{transform:translateX(300%)}
+.tabs-scroll>.tabs:has(>:nth-child(5)[aria-selected=true])::before{transform:translateX(400%)}
+.tabs-scroll .tab{min-height:var(--control);border:0;border-radius:var(--radius-pill);padding:0 var(--space-4)}
+.tabs-scroll .tab[aria-selected=true]{font-weight:600}
+
+/* Save bar: the ink action bar */
+.save-bar{bottom:var(--space-3);background:var(--on-surface);color:var(--surface-panel);border:0;border-radius:var(--radius-xl);box-shadow:none}
+.save-bar .hint{color:var(--surface-dim)}
+.save-bar .badge{background:var(--surface-card);color:var(--on-surface)}
+.save-bar .btn{min-height:var(--control)}
+.save-bar .btn-secondary{background:transparent;color:var(--surface-panel);border-color:var(--surface-dim)}
+.save-bar .btn-secondary:hover{background:var(--surface-card);color:var(--on-surface)}
+.save-bar :focus-visible{outline-color:var(--surface-panel)}
+
+/* Dialogs: a bottom sheet on phones, centred above */
+dialog{max-height:85vh}
+@media (max-width:767.98px){
+dialog{width:100%;max-width:100%;margin:auto auto 0;border-radius:var(--radius-panel) var(--radius-panel) 0 0}
+}
+dialog[open]{animation:sheet-in var(--t) var(--ease)}
+
+/* Toasts: glass pills */
+.toast{background:var(--glass);color:var(--on-surface);border:1px solid var(--hairline);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.toast button:focus-visible{outline-color:var(--primary)}
+
+/* Media: rounded frames */
+.dropzone{border-color:var(--outline);border-radius:var(--radius-xl)}
+.media-open{border-color:var(--hairline);border-radius:var(--radius-xl);padding:var(--space-2)}
+.media-open img,.media-doc{border-radius:var(--radius-md);background:var(--surface-muted)}
+.media-big,.media-thumb{border-radius:var(--radius-md)}
+
+@media (prefers-reduced-motion:reduce){.tabs-scroll>.tabs::before{transition:none}dialog[open],.toast{animation:none}}
+
+/* Section headings stay below the screen title; the row header closes with its row */
+.admin-main h2{font-size:var(--text-lead)}
+.data tbody tr:last-child th{border-bottom:0}
+/* On phones the hint keeps the first line with the badge; the buttons wrap below it */
+@media (max-width:480px){html{scroll-padding-bottom:13rem}.save-bar{gap:var(--space-2);padding:var(--space-3)}.save-bar .hint{flex:1 1 60%;min-width:0}.save-bar .btn{padding-inline:var(--space-3)}.stats{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}}
+/* The editor's save bar and the sticky app bar stay clear of toasts, focus and anchors */
+html{scroll-padding-top:calc(var(--bar) + var(--space-3))}
+body:has(.editor-screen) .toasts{top:calc(var(--bar) + var(--space-3));bottom:auto}
+
+/* M25 review */
+/* Bare filter rows (Media) lay out like the Projects filters */
+.screen>.row>.input{flex:2 1 14rem;width:auto}
+.screen>.row>.select{flex:1 1 10rem;width:auto;min-width:0;max-width:100%}
+.screen>a.btn{align-self:flex-start}
+/* A hint goes under its date, so paired date inputs line up */
+.row:has(>.field>input[type=date]){align-items:flex-start}
+.row>.field:has(>input[type=date])>.hint{order:1}
+/* Row actions stay on one line; the table scrolls instead */
+.data td.row-actions{white-space:normal;min-width:11rem}
+.row-actions .hint{display:block}
+.data th,.data td{padding-inline:var(--space-3)}
+.data th[scope=row]{min-width:9rem;overflow-wrap:anywhere}
+.data td code{display:inline-block;min-width:6rem;overflow-wrap:anywhere}
+.data th[scope=row] a{display:inline-block;min-height:1.5rem}
+.data th button{min-height:1.5rem;align-items:center}
+@media (min-width:1024px){.row-actions .btn+.btn{margin-left:var(--space-1)}}
+.reading form{margin-top:var(--space-4)}
+.top-tools .chip,.side-tools .chip{justify-content:center;min-width:2.75rem}

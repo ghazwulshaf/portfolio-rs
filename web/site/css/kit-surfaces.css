@@ -1,0 +1,47 @@
+/* Kit, surfaces and overlays. UX › Kit. */
+:root{--glass:color-mix(in srgb,var(--surface-card) 72%,transparent);--blur:20px}
+.icon{flex:none;display:inline-block}
+
+/* Cards: solid, glass, stat */
+.card,.surface{background:var(--surface-card);border:1px solid var(--hairline-light);border-radius:var(--radius-xl)}
+.card:hover{border-color:var(--outline)}
+.surface{padding:var(--space-5)}
+.surface-glass{background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.card-media{background:var(--surface-muted)}
+.stat p{margin:0}
+.stat-value{font-size:var(--text-figure);font-weight:700;line-height:1.1;color:var(--primary);font-variant-numeric:tabular-nums}
+.stat>*+*{margin-top:var(--space-1)}
+
+/* Accordion */
+.accordion{border-bottom:1px solid var(--hairline)}
+.accordion summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:var(--control-lg);list-style:none;cursor:pointer;font-size:var(--text-lead);font-weight:600}
+.accordion summary::-webkit-details-marker{display:none}
+.accordion summary:hover{color:var(--primary)}
+.accordion summary .icon{transition:transform var(--t) var(--ease)}
+.accordion[open] summary .icon{transform:rotate(180deg)}
+.accordion-body{padding-bottom:var(--space-4);color:var(--on-surface-variant)}
+
+/* Data table */
+.table-wrap{border-color:var(--hairline);border-radius:var(--radius-lg);background:var(--surface-card)}
+.data th{background:var(--surface-muted)}
+.data td{font-variant-numeric:tabular-nums}
+.data tbody tr:hover{background:var(--surface-muted)}
+.data tr[aria-selected=true]{background:var(--tint)}
+.data tbody tr:last-child td{border-bottom:0}
+.bulk-bar{background:var(--surface-muted);border-radius:var(--radius-md)}
+
+/* Dialog and bottom sheet */
+dialog{padding:var(--space-6) var(--space-5);border-color:var(--hairline-light);border-radius:var(--radius-panel);box-shadow:none}
+dialog::backdrop{background:var(--scrim)}
+dialog.sheet{width:100%;max-width:40rem;max-height:85vh;margin:auto auto 0;border-radius:var(--radius-panel) var(--radius-panel) 0 0}
+dialog.sheet[open]{animation:sheet-in var(--t) var(--ease)}
+@keyframes sheet-in{from{opacity:0;transform:translateY(var(--space-6))}}
+
+/* Toast */
+.toast{background:var(--on-surface);color:var(--surface-panel);border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3) var(--space-2) var(--space-5);animation:sheet-in var(--t) var(--ease)}
+.toast button{min-width:var(--control);min-height:var(--control);text-decoration:none;font-size:var(--text-lead);border-radius:var(--radius-pill)}
+.toast button:focus-visible{outline-color:var(--on-primary)}
+
+/* States */
+.state,.state-error{border-radius:var(--radius-lg)}
+.skeleton{border-radius:var(--radius-sm)}

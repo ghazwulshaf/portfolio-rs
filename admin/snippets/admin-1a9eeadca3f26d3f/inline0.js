@@ -11,10 +11,6 @@ export function guard_unload(on) {
 }
 export function ls_get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 export function ls_set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-export function cookie_get(k) {
-  const m = document.cookie.split('; ').find((c) => c.startsWith(k + '='));
-  return m ? m.slice(k.length + 1) : null;
-}
 export function set_html(attr, v) { document.documentElement.setAttribute(attr, v); }
 export function origin() { return location.origin; }
 export function meta(name) { const m = document.querySelector('meta[name=' + name + ']'); return m ? m.content : null; }
